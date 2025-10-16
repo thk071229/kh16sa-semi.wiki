@@ -14,12 +14,14 @@
 - [CLUB_MEMBER (소모임 회원)](#table-club_member)
 - [CLUB_LIKE (소모임 좋아요)](#table-club_like)
 
-### 컨텐츠 관련 (신규 추가)
+### 컨텐츠 관련
 - [BOARD (게시글)](#table-board)
 - [COMMENTS (댓글)](#table-comments)
 - [BOARD_LIKE (게시글 좋아요)](#table-board_like)
+- [PHOTO_ALBUM (사진첩)](#table-photo_album)
 
-### 마스터 데이터
+### 파일 및 마스터 데이터
+- [ATTACHMENT (첨부파일)](#table-attachment)
 - [REGION (지역)](#table-region)
 - [CATEGORY (관심사)](#table-category)
 
@@ -41,6 +43,7 @@
 | `member_level` | VARCHAR2(12) | `DEFAULT '기본등급'`, `NOT NULL` | 회원 등급 |
 | `member_post` | VARCHAR2(30) | | 직책 또는 자기소개 |
 | `member_join` | TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 가입일 |
+| `profile_attach_no`| NUMBER | `FK` (ON DELETE SET NULL) | 프로필 사진 첨부파일 번호 |
 
 ---
 
@@ -74,11 +77,11 @@
 | `founder_no` | NUMBER | `FK`, `NOT NULL` | 개설자 회원 번호 |
 | `club_name` | VARCHAR2(100) | `NOT NULL` | 소모임 이름 |
 | `club_desc` | CLOB | | 소모임 소개 |
-| `club_image_url` | VARCHAR2(255) | | 소모임 대표 이미지 주소 |
 | `region_no` | NUMBER | `FK`, `NOT NULL` | 소모임 지역 번호 |
 | `category_no` | NUMBER | `FK`, `NOT NULL` | 소모임 카테고리 번호 |
 | `club_policy` | VARCHAR2(20) | `NOT NULL` | 가입 정책 (open/approval) |
 | `club_join` | TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 소모임 개설일 |
+| `club_attach_no`| NUMBER | `FK` (ON DELETE SET NULL) | 소모임 대표 사진 첨부파일 번호 |
 
 ---
 
@@ -122,7 +125,7 @@
 ---
 
 ## Table: `COMMENTS`
-> 댓글 정보를 저장하는 테이블
+> 댓글 정보를 저장하는 테이블 (COMMENT는 예약어일 수 있어 복수형 권장)
 
 | 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
 | :--- | :--- | :--- | :--- |
@@ -143,7 +146,35 @@
 | `member_no` | NUMBER | `FK`, `PK`, `NOT NULL` | 회원 번호 |
 | `board_no` | NUMBER | `FK`, `PK`, `NOT NULL` | 게시글 번호 |
 
-> **💡 Tip:** 댓글에 '좋아요' 기능을 추가할 경우, 위와 동일한 구조로 `COMMENT_LIKE` 테이블을 만들면 됩니다.
+---
+
+## Table: `PHOTO_ALBUM`
+> 사진첩 게시글 정보를 저장하는 테이블
+
+| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `album_no` | NUMBER | `PRIMARY KEY` | 사진첩 게시글 고유 번호 |
+| `club_no` | NUMBER | `FK` (ON DELETE CASCADE) | 이 사진첩이 속한 소모임 번호 |
+| `album_writer` | NUMBER | `FK` (ON DELETE SET NULL) | 작성자 회원 번호 |
+| `album_title` | VARCHAR2(300) | `NOT NULL` | 사진첩 제목 |
+| `album_content` | VARCHAR2(4000) | | 사진첩 설명 |
+| `album_wtime` | TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 작성 시간 |
+
+---
+
+## Table: `ATTACHMENT`
+> 모든 첨부파일 정보를 통합 관리하는 마스터 테이블
+
+| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `attachment_no` | NUMBER | `PRIMARY KEY` | 첨부파일 고유 번호 |
+| `board_no` | NUMBER | `FK` (ON DELETE CASCADE) | 일반 게시글 번호 (다른 곳 파일이면 NULL) |
+| `album_no` | NUMBER | `FK` (ON DELETE CASCADE) | 사진첩 게시글 번호 (다른 곳 파일이면 NULL) |
+| `attachment_url` | VARCHAR2(255) | `NOT NULL` | 웹 접근 가능 경로/URL |
+| `attachment_name` | VARCHAR2(255) | `NOT NULL` | 사용자가 올린 원본 파일명 |
+| `attachment_size` | NUMBER | `NOT NULL` | 파일 크기 (byte) |
+| `attachment_type` | VARCHAR2(100)| `NOT NULL` | 파일 MIME 타입 |
+| `attachment_time` | TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 업로드 시간 |
 
 ---
 
