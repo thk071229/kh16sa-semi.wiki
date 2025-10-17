@@ -10,6 +10,20 @@
 
 ---
 
+# 📌 프로젝트 기획 (Miro Board)
+
+프로젝트의 전체적인 기능 흐름과 아이디어를 정리한 보드입니다.
+
+### Miro Board Flowchart
+
+![Miro Board](이미지 주소를 여기에 붙여넣으세요)
+
+> **💡 이미지가 작게 보이면 클릭해서 원본 크기로 볼 수 있습니다.**
+
+### ➡️ [수정 가능한 원본 Miro 보드 바로가기](https://miro.com/welcomeonboard/eGRnZXZlYzNCdVQ1K1Z6VWE3b0gzaU1LMlEzTE05R0xkd0w4d2dINXNIOXBPSmN5MzBFeHN6NDJYMzR3WHR2WWJrUHJlMy9pOWN6azVPa1FmdkE3UEJKSTdxMWR3Z20vbWEzTFptaFMwSDdmdnExalNobDJOdTRLNDFXSTZkOUlyVmtkMG5hNDA3dVlncnBvRVB2ZXBnPT0hdjE=?share_link_id=479260246396)
+
+---
+
 ## 📑 테이블 목록
 
 ### 회원 관련
