@@ -97,8 +97,8 @@
 | `club_founder` | NUMBER | `FK`, `NOT NULL` | 개설자 회원 번호 |
 | `club_name` | VARCHAR2(100) | `NOT NULL` | 소모임 이름 |
 | `club_introduce` | CLOB | | 소모임 소개 |
-| `region_no` | NUMBER | `FK`, `NOT NULL` | 소모임 지역 번호 |
-| `category_no` | NUMBER | `FK`, `NOT NULL` | 소모임 카테고리 번호 |
+| `club_region` | NUMBER | `FK`, `NOT NULL` | 소모임 지역 번호 |
+| `club_category` | NUMBER | `FK`, `NOT NULL` | 소모임 카테고리 번호 |
 | `club_open` | VARCHAR2(20) | `NOT NULL` | 가입 정책 (open/approval) |
 | `club_join` | TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 소모임 개설일 |
 
