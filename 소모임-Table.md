@@ -29,7 +29,7 @@
 ### 회원 관련
 - [MEMBER (회원)](#table-member)
 - [MEMBER_REGION (회원-지역)](#table-member_region)
-- [MEMBER_INTEREST (회원의 관심사)](#table-member_interest)
+- [MEMBER_INTEREST (회원의 관심사)](#table-member_category)
 
 ### 소모임 관련
 - [CLUB (소모임)](#table-club)
@@ -54,18 +54,15 @@
 
 | 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
 | :--- | :--- | :--- | :--- |
-| `member_no` | NUMBER | `PRIMARY KEY` | 회원 고유 번호 |
-| `member_id` | VARCHAR2(20) | `NOT NULL`, `UNIQUE` | 회원 아이디 |
+| `member_id` | VARCHAR2(20) | `PRIMARY KEY` | 회원 아이디 |
 | `member_pw` | VARCHAR2(60) | `NOT NULL` | 회원 비밀번호 (암호화) |
 | `member_nickname` | VARCHAR2(30) | `NOT NULL`, `UNIQUE` | 회원 닉네임 |
 | `member_email` | VARCHAR2(60) | `NOT NULL` | 회원 이메일 |
-| `gender` | CHAR(1) | | 성별 (M/F) |
-| `birth` | DATE | | 생년월일 |
+| `gender` | CHAR(1) | | 성별 (남/여) |
+| `birth` | TIMESTAMP | | 생년월일 |
 | `point` | NUMBER | `DEFAULT 0`, `NOT NULL` | 회원 포인트 |
-| `member_level` | VARCHAR2(12) | `DEFAULT '기본등급'`, `NOT NULL` | 회원 등급 |
-| `member_post` | VARCHAR2(30) | | 직책 또는 자기소개 |
+| `member_level` | VARCHAR2(12) | `DEFAULT '일반회원'`, `NOT NULL` | 회원 등급 |
 | `member_join` | TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 가입일 |
-| `profile_attach_no`| NUMBER | `FK` (ON DELETE SET NULL) | 프로필 사진 첨부파일 번호 |
 
 ---
 
@@ -74,13 +71,13 @@
 
 | 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
 | :--- | :--- | :--- | :--- |
-| `member_no` | NUMBER | `FK`, `PK`, `NOT NULL` | 회원 번호 |
+| `member_id` | NUMBER | `FK`, `PK`, `NOT NULL` | 회원 번호 |
 | `region_no` | NUMBER | `FK`, `PK`, `NOT NULL` | 지역 번호 |
 | `region_type` | VARCHAR2(20) | `NOT NULL` | 지역 타입 (집 / 직장) |
 
 ---
 
-## Table: `MEMBER_INTEREST`
+## Table: `MEMBER_CATEGORY`
 > 회원의 관심사를 저장하는 테이블
 
 | 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
@@ -96,14 +93,13 @@
 | 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `club_no` | NUMBER | `PRIMARY KEY` | 소모임 번호 |
-| `founder_no` | NUMBER | `FK`, `NOT NULL` | 개설자 회원 번호 |
+| `club_founder` | NUMBER | `FK`, `NOT NULL` | 개설자 회원 번호 |
 | `club_name` | VARCHAR2(100) | `NOT NULL` | 소모임 이름 |
-| `club_desc` | CLOB | | 소모임 소개 |
+| `club_introduce` | CLOB | | 소모임 소개 |
 | `region_no` | NUMBER | `FK`, `NOT NULL` | 소모임 지역 번호 |
 | `category_no` | NUMBER | `FK`, `NOT NULL` | 소모임 카테고리 번호 |
-| `club_policy` | VARCHAR2(20) | `NOT NULL` | 가입 정책 (open/approval) |
+| `club_open` | VARCHAR2(20) | `NOT NULL` | 가입 정책 (open/approval) |
 | `club_join` | TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 소모임 개설일 |
-| `club_attach_no`| NUMBER | `FK` (ON DELETE SET NULL) | 소모임 대표 사진 첨부파일 번호 |
 
 ---
 
@@ -135,11 +131,11 @@
 | 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `board_no` | NUMBER | `PRIMARY KEY` | 게시글 고유 번호 |
-| `club_no` | NUMBER | `FK` (ON DELETE CASCADE) | 소모임 번호 (전체 게시판 글은 NULL) |
+| `board_club` | NUMBER | `FK` (ON DELETE CASCADE) | 소모임 번호 (전체 게시판 글은 NULL) |
 | `board_writer` | NUMBER | `FK` (ON DELETE SET NULL) | 작성자 회원 번호 |
-| `board_category`| VARCHAR2(30) | `NOT NULL` | 게시판 종류 (공지사항, 자유글 등) |
+| `board_notice`| char(1) | `DEFAULT 'N'` | 공지여부 |
 | `board_title` | VARCHAR2(300) | `NOT NULL` | 게시글 제목 |
-| `board_content` | CLOB | `NOT NULL` | 게시글 내용 |
+| `board_content` | VARCHAR2(4000) | `NOT NULL` | 게시글 내용 |
 | `board_wtime` | TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 작성 시간 |
 | `board_etime` | TIMESTAMP | | 수정 시간 |
 | `board_read` | NUMBER | `DEFAULT 0`, `NOT NULL` | 조회수 |
@@ -217,4 +213,3 @@
 | :--- | :--- | :--- | :--- |
 | `category_no` | NUMBER | `PRIMARY KEY` | 카테고리 번호 |
 | `category_name` | VARCHAR2(50) | `NOT NULL` | 카테고리 이름 (운동, 게임 등) |
-| `parent_no` | NUMBER | `FK` | 상위 카테고리 번호 |
