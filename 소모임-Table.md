@@ -27,190 +27,236 @@
 
 ## 📑 테이블 목록
 
-### 회원 관련
-- [MEMBER (회원)](#table-member)
-- [MEMBER_REGION (회원-지역)](#table-member_region)
-- [MEMBER_INTEREST (회원의 관심사)](#table-member_category)
+## 1. 회원 관련 테이블
 
-### 소모임 관련
-- [CLUB (소모임)](#table-club)
-- [CLUB_MEMBER (소모임 회원)](#table-club_member)
-- [CLUB_LIKE (소모임 좋아요)](#table-club_like)
+### Table: MEMBER
+- **설명:** 회원의 기본 정보 및 자격 증명을 관리합니다.
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `member_id` | `varchar(20)` | **PK** | 회원 아이디 |
+| `member_pw` | `varchar(60)` | **NN** | 비밀번호 (암호화 저장) |
+| `member_nickname` | `varchar(30)` | **NN, UQ** | 닉네임 |
+| `member_email` | `varchar(30)` | **NN** | 이메일 |
+| `member_gender` | `char(3)` | | 성별 |
+| `member_birth` | `date` | | 생년월일 |
+| `member_point` | `int` | **NN**, `Def: 0` | 보유 포인트 |
+| `member_level` | `varchar(12)` | `Def: '일반회원'` | 회원 등급 (일반회원, 관리자) |
+| `member_join` | `timestamp` | **NN**, `Def: systimestamp` | 가입일 |
+| `member_authority`| `char(1)` | **NN**, `Def: 'n'` | 모임 개설 권한 (y/n) |
 
-### 컨텐츠 관련
-- [BOARD (게시글)](#table-board)
-- [COMMENTS (댓글)](#table-comments)
-- [BOARD_LIKE (게시글 좋아요)](#table-board_like)
-- [PHOTO_ALBUM (사진첩)](#table-photo_album)
+### Table: MEMBER_REGION
+- **설명:** 회원의 관심 지역 (N:M 관계)
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `member_id` | `varchar(20)` | **PK, NN, FK** | 회원 아이디 |
+| `region_no` | `int` | **PK, NN, FK** | 지역 번호 |
+| `region_type` | `varchar(18)` | | 지역 구분 (내 집, 내 직장 등) |
 
-### 파일 및 마스터 데이터
-- [ATTACHMENT (첨부파일)](#table-attachment)
-- [REGION (지역)](#table-region)
-- [CATEGORY (관심사)](#table-category)
+### Table: MEMBER_CATEGORY
+- **설명:** 회원의 관심 카테고리 (N:M 관계)
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `member_id` | `varchar(20)` | **PK, NN, FK** | 회원 아이디 |
+| `category_no` | `int` | **PK, NN, FK** | 카테고리 번호 |
+
+### Table: MEMBER_PROFILE
+- **설명:** 회원의 프로필 이미지 (1:1 관계)
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `member_id` | `varchar(20)` | **PK, NN, UQ, FK** | 회원 아이디 |
+| `attachment_no` | `int` | **PK, NN, UQ, FK** | 첨부파일 번호 |
+
+### Table: CERT
+- **설명:** 이메일 인증번호 관리를 위한 임시 테이블
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `cert_email` | `varchar(60)` | **PK** | 이메일 |
+| `cert_number` | `char(6)` | **NN** | 인증번호 |
+| `cert_time` | `timestamp` | **NN**, `Def: systimestamp` | 인증 시도 시간 |
+
+### Table: POINT_USE
+- **설명:** 포인트 사용 내역 (모임 개설 등)
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `use_no` | `int` | **PK** | 사용 내역 번호 (시퀀스) |
+| `use_id` | `varchar(20)` | **NN, FK** | 사용자 ID |
+| `use_type` | `varchar(30)` | **NN** | 사용 유형 (예: '모임개설') |
+| `use_time` | `timestamp` | **NN**, `Def: systimestamp` | 사용 시간 |
 
 ---
 
-## Table: `MEMBER`
-> 회원의 기본 정보를 저장하는 테이블
+## 2. 소모임 관련 테이블
 
-| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
+### Table: CLUB
+- **설명:** 소모임의 핵심 정보를 관리합니다.
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
 | :--- | :--- | :--- | :--- |
-| `member_id` | VARCHAR2(20) | `PRIMARY KEY` | 회원 아이디 |
-| `member_pw` | VARCHAR2(60) | `NOT NULL` | 회원 비밀번호 (암호화) |
-| `member_nickname` | VARCHAR2(30) | `NOT NULL`, `UNIQUE` | 회원 닉네임 |
-| `member_email` | VARCHAR2(60) | `NOT NULL` | 회원 이메일 |
-| `gender` | CHAR(1) | | 성별 (남/여) |
-| `birth` | TIMESTAMP | | 생년월일 |
-| `point` | NUMBER | `DEFAULT 0`, `NOT NULL` | 회원 포인트 |
-| `member_level` | VARCHAR2(12) | `DEFAULT '일반회원'`, `NOT NULL` | 회원 등급 |
-| `member_join` | TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 가입일 |
+| `club_no` | `int` | **PK** | 소모임 식별 번호 (시퀀스) |
+| `club_leader` | `varchar(20)` | **NN, FK** | 모임장 ID (`member_id`) |
+| `club_name` | `varchar(100)` | **NN** | 소모임 이름 |
+| `club_introduce`| `text` | | 소모임 소개글 |
+| `club_region` | `int` | **NN, FK** | 소모임 대표 지역 번호 |
+| `club_category` | `int` | **NN, FK** | 소모임 카테고리 번호 |
+| `club_open` | `char(1)` | **NN**, `Def: 'Y'` | 가입 정책 (Y: 공개, N: 승인제) |
+| `club_join` | `timestamp` | `Def: systimestamp` | 소모임 개설일 |
+| `club_profile`| `int` | **FK** | 소모임 대표 프로필 (첨부파일 번호) |
+| `club_like` | `int` | `Def: 0` | 소모임 좋아요(찜) 수 (카운트) |
+
+### Table: CLUB_MEMBER
+- **설명:** 소모임에 가입한 회원 목록 (N:M 관계)
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `club_no` | `int` | **PK, NN, FK** | 소모임 번호 |
+| `club_member` | `varchar(20)` | **PK, NN, FK** | 가입한 회원 ID |
+| `club_member_role`| `varchar(30)` | **NN**, `Def: '일반회원'` | 회원 등급 (모임장, 운영진, 일반) |
+| `club_member_join`| `timestamp` | `Def: systimestamp` | 소모임 가입일 |
+
+### Table: CLUB_LIKE
+- **설명:** 회원이 찜한 소모임 목록 (N:M 관계)
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `member_id` | `varchar(20)` | **PK, NN, FK** | 회원 ID |
+| `club_no` | `int` | **PK, NN, FK** | 소모임 번호 |
 
 ---
 
-## Table: `MEMBER_REGION`
-> 회원과 지역의 관계(집, 직장 등)를 정의하는 테이블
+## 3. 컨텐츠 관련 테이블 (게시판)
 
-| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
+### Table: BOARD
+- **설명:** 소모임 내 게시글
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
 | :--- | :--- | :--- | :--- |
-| `member_id` | NUMBER | `FK`, `PK`, `NOT NULL` | 회원 번호 |
-| `region_no` | NUMBER | `FK`, `PK`, `NOT NULL` | 지역 번호 |
-| `region_type` | VARCHAR2(20) | `NOT NULL` | 지역 타입 (집 / 직장) |
+| `board_no` | `int` | **PK** | 게시글 번호 (시퀀스) |
+| `board_club` | `int` | **NN, FK** | 소속된 소모임 번호 |
+| `board_writer` | `varchar(20)` | **FK** | 작성자 ID (`member_id`) |
+| `board_notice` | `char(1)` | **NN**, `Def: 'N'` | 공지글 여부 (Y/N) |
+| `board_title` | `varchar(300)`| **NN** | 게시글 제목 |
+| `board_content` | `text` | **NN** | 게시글 내용 |
+| `board_wtime` | `timestamp` | **NN**, `Def: systimestamp`| 작성 시간 |
+| `board_etime` | `timestamp` | | 수정 시간 |
+| `board_read` | `int` | **NN**, `Def: 0` | 조회수 |
+| `board_like` | `int` | `Def: 0` | 좋아요 수 (카운트) |
+| `board_comment` | `int` | `Def: 0` | 댓글 수 (카운트) |
+
+### Table: BOARD_LIKE
+- **설명:** 게시글 좋아요 (N:M 관계)
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `member_id` | `varchar(20)` | **PK, NN, FK** | 회원 ID |
+| `board_no` | `int` | **PK, NN, FK** | 게시글 번호 |
+
+### Table: REPLY
+- **설명:** 게시글 댓글
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `reply_no` | `int` | **PK** | 댓글 번호 (시퀀스) |
+| `reply_writer` | `varchar(20)` | **FK** | 작성자 ID (`member_id`) |
+| `reply_target` | `int` | **NN, FK** | 원본 게시글 번호 (`board_no`) |
+| `reply_content` | `varchar(1500)`| **NN** | 댓글 내용 |
+| `reply_wtime` | `timestamp` | **NN**, `Def: systimestamp`| 작성 시간 |
+| `reply_etime` | `timestamp` | | 수정 시간 |
 
 ---
 
-## Table: `MEMBER_CATEGORY`
-> 회원의 관심사를 저장하는 테이블
+## 4. 컨텐츠 관련 테이블 (정모)
 
-| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
+### Table: EVENT
+- **설명:** 소모임 내 정모(이벤트)
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
 | :--- | :--- | :--- | :--- |
-| `member_no` | NUMBER | `FK`, `PK`, `NOT NULL` | 회원 번호 |
-| `category_no` | NUMBER | `FK`, `PK`, `NOT NULL` | 카테고리 번호 |
+| `event_no` | `int` | **PK** | 정모 번호 (시퀀스) |
+| `event_club` | `int` | **FK** | 소속된 소모임 번호 |
+| `event_writer` | `varchar(20)` | **FK** | 작성자 ID (`member_id`) |
+| `event_title` | `varchar(300)`| **NN** | 정모 제목 |
+| `event_content` | `text` | **NN** | 정모 내용 |
+| `event_region_x`| `number` | **NN** | 지도 X좌표 (경도) |
+| `event_region_y`| `number` | **NN** | 지도 Y좌표 (위도) |
+| `event_date` | `timestamp` | **NN** | 정모 날짜 및 시간 |
+| `event_wtime` | `timestamp` | **NN**, `Def: systimestamp`| 작성 시간 |
+| `event_etime` | `timestamp` | | 수정 시간 |
+| `event_max_people`| `int` | **NN**, `Def: 0` | 최대 모집 인원 |
+| `event_address` | `varchar(60)` | **NN**, `Def: '미정'`| 상세 주소 (텍스트) |
+| `event_attend` | `int` | **NN**, `Def: 0` | 현재 참석 인원 (카운트) |
+
+### Table: EVENT_ATTENDEE
+- **설명:** 정모 참석자 목록 (N:M 관계)
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `member_id` | `varchar(20)` | **PK, NN, FK** | 회원 ID |
+| `event_no` | `int` | **PK, NN, FK** | 정모 번호 |
+
+### Table: EVENT_IMAGE
+- **설명:** 정모 대표 이미지 (1:1 관계)
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `event_no` | `int` | **PK, NN, FK** | 정모 번호 |
+| `attachment_no` | `int` | **PK, NN, FK** | 첨부파일 번호 |
 
 ---
 
-## Table: `CLUB`
-> 소모임의 정보를 저장하는 테이블
+## 5. 마스터 데이터 및 파일
 
-| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
+### Table: ATTACHMENT
+- **설명:** 사이트 전체의 첨부파일
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
 | :--- | :--- | :--- | :--- |
-| `club_no` | NUMBER | `PRIMARY KEY` | 소모임 번호 |
-| `club_founder` | NUMBER | `FK`, `NOT NULL` | 개설자 회원 번호 |
-| `club_name` | VARCHAR2(100) | `NOT NULL` | 소모임 이름 |
-| `club_introduce` | CLOB | | 소모임 소개 |
-| `club_region` | NUMBER | `FK`, `NOT NULL` | 소모임 지역 번호 |
-| `club_category` | NUMBER | `FK`, `NOT NULL` | 소모임 카테고리 번호 |
-| `club_open` | VARCHAR2(20) | `NOT NULL` | 가입 정책 (open/approval) |
-| `club_join` | TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 소모임 개설일 |
+| `attachment_no` | `int` | **PK** | 첨부파일 번호 (시퀀스) |
+| `attachment_name` | `varchar(255)`| **NN** | 파일 원본명 |
+| `attachment_size` | `int` | **NN** | 파일 크기 (bytes) |
+| `attachment_type` | `varchar(100)`| **NN** | 파일 유형 (MIME-Type) |
+| `attachment_time` | `timestamp` | **NN**, `Def: systimestamp`| 업로드 시간 |
+
+### Table: REGION
+- **설명:** 지역 마스터 테이블
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `region_no` | `int` | **PK** | 지역 번호 (시퀀스) |
+| `region_name` | `varchar(100)`| **NN** | 전체 지역명 (예: 서울특별시 강남구) |
+| `region_depth1` | `varchar(30)` | | 대분류 (예: 서울특별시) |
+| `region_depth2` | `varchar(30)` | | 중분류 (예: 강남구) |
+
+### Table: CATEGORY
+- **설명:** 카테고리 마스터 테이블
+| 컬럼명 | 데이터 타입 | 제약조건 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `category_no` | `int` | **PK** | 카테고리 번호 (시퀀스) |
+| `category_name` | `varchar(30)` | **NN, UQ** | 카테고리명 (예: 운동/스포츠) |
 
 ---
 
-## Table: `CLUB_MEMBER`
-> 소모임의 회원 목록과 등급을 관리하는 테이블
+## 6. 관계 정의 (Relationships)
 
-| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
-| :--- | :--- | :--- | :--- |
-| `club_no` | NUMBER | `FK`, `PK`, `NOT NULL` | 소모임 번호 |
-| `member_no` | NUMBER | `FK`, `PK`, `NOT NULL` | 회원 번호 |
-| `club_member_role` | VARCHAR2(20) | `NOT NULL` | 회원 등급 (개설자/운영진/일반) |
-| `club_member_join` | TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 소모임 가입일 |
+- **회원 관련**
+  - `MEMBER_REGION.member_id` > `MEMBER.member_id` [delete: cascade]
+  - `MEMBER_REGION.region_no` > `REGION.region_no` [delete: cascade]
+  - `MEMBER_CATEGORY.member_id` > `MEMBER.member_id` [delete: cascade]
+  - `MEMBER_CATEGORY.category_no` > `CATEGORY.category_no` [delete: cascade]
+  - `MEMBER_PROFILE.member_id` > `MEMBER.member_id` [delete: cascade]
+  - `MEMBER_PROFILE.attachment_no` > `ATTACHMENT.attachment_no` [delete: cascade]
+  - `POINT_USE.use_id` > `MEMBER.member_id` [delete: cascade]
 
----
+- **소모임 관련**
+  - `CLUB.club_leader` > `MEMBER.member_id`
+  - `CLUB.club_region` > `REGION.region_no`
+  - `CLUB.club_category` > `CATEGORY.category_no`
+  - `CLUB.club_profile` > `ATTACHMENT.attachment_no` [delete: set null]
+  - `CLUB_MEMBER.club_no` > `CLUB.club_no` [delete: cascade]
+  - `CLUB_MEMBER.club_member` > `MEMBER.member_id` [delete: cascade]
+  - `CLUB_LIKE.member_id` > `MEMBER.member_id` [delete: cascade]
+  - `CLUB_LIKE.club_no` > `CLUB.club_no` [delete: cascade]
 
-## Table: `CLUB_LIKE`
-> 회원이 '좋아요'한 소모임을 저장하는 테이블
+- **게시판/댓글 관련**
+  - `BOARD.board_club` > `CLUB.club_no` [delete: cascade]
+  - `BOARD.board_writer` > `MEMBER.member_id` [delete: set null]
+  - `BOARD_LIKE.member_id` > `MEMBER.member_id` [delete: cascade]
+  - `BOARD_LIKE.board_no` > `BOARD.board_no` [delete: cascade]
+  - `REPLY.reply_writer` > `MEMBER.member_id` [delete: set null]
+  - `REPLY.reply_target` > `BOARD.board_no` [delete: cascade]
 
-| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
-| :--- | :--- | :--- | :--- |
-| `member_no` | NUMBER | `FK`, `PK`, `NOT NULL` | 회원 번호 |
-| `club_no` | NUMBER | `FK`, `PK`, `NOT NULL` | 소모임 번호 |
-
----
-
-## Table: `BOARD`
-> 게시글 정보를 저장하는 테이블 (소모임/전체 겸용)
-
-| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
-| :--- | :--- | :--- | :--- |
-| `board_no` | NUMBER | `PRIMARY KEY` | 게시글 고유 번호 |
-| `board_club` | NUMBER | `FK` (ON DELETE CASCADE) | 소모임 번호 (전체 게시판 글은 NULL) |
-| `board_writer` | NUMBER | `FK` (ON DELETE SET NULL) | 작성자 회원 번호 |
-| `board_notice`| char(1) | `DEFAULT 'N'` | 공지여부 |
-| `board_title` | VARCHAR2(300) | `NOT NULL` | 게시글 제목 |
-| `board_content` | VARCHAR2(4000) | `NOT NULL` | 게시글 내용 |
-| `board_wtime` | TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 작성 시간 |
-| `board_etime` | TIMESTAMP | | 수정 시간 |
-| `board_read` | NUMBER | `DEFAULT 0`, `NOT NULL` | 조회수 |
-
----
-
-## Table: `COMMENTS`
-> 댓글 정보를 저장하는 테이블 (COMMENT는 예약어일 수 있어 복수형 권장)
-
-| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
-| :--- | :--- | :--- | :--- |
-| `comment_no`| NUMBER | `PRIMARY KEY` | 댓글 고유 번호 |
-| `board_no` | NUMBER | `FK` (ON DELETE CASCADE) | 원본 게시글 번호 |
-| `comment_writer`| NUMBER | `FK` (ON DELETE SET NULL) | 작성자 회원 번호 |
-| `comment_content`| VARCHAR2(3000)| `NOT NULL` | 댓글 내용 |
-| `parent_comment_no`| NUMBER | `FK` (ON DELETE CASCADE) | 대댓글일 경우 부모 댓글 번호 |
-| `comment_wtime`| TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 작성 시간 |
-
----
-
-## Table: `BOARD_LIKE`
-> 회원이 '좋아요'한 게시글을 저장하는 테이블
-
-| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
-| :--- | :--- | :--- | :--- |
-| `member_no` | NUMBER | `FK`, `PK`, `NOT NULL` | 회원 번호 |
-| `board_no` | NUMBER | `FK`, `PK`, `NOT NULL` | 게시글 번호 |
-
----
-
-## Table: `PHOTO_ALBUM`
-> 사진첩 게시글 정보를 저장하는 테이블
-
-| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
-| :--- | :--- | :--- | :--- |
-| `album_no` | NUMBER | `PRIMARY KEY` | 사진첩 게시글 고유 번호 |
-| `club_no` | NUMBER | `FK` (ON DELETE CASCADE) | 이 사진첩이 속한 소모임 번호 |
-| `album_writer` | NUMBER | `FK` (ON DELETE SET NULL) | 작성자 회원 번호 |
-| `album_title` | VARCHAR2(300) | `NOT NULL` | 사진첩 제목 |
-| `album_content` | VARCHAR2(4000) | | 사진첩 설명 |
-| `album_wtime` | TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 작성 시간 |
-
----
-
-## Table: `ATTACHMENT`
-> 모든 첨부파일 정보를 통합 관리하는 마스터 테이블
-
-| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
-| :--- | :--- | :--- | :--- |
-| `attachment_no` | NUMBER | `PRIMARY KEY` | 첨부파일 고유 번호 |
-| `board_no` | NUMBER | `FK` (ON DELETE CASCADE) | 일반 게시글 번호 (다른 곳 파일이면 NULL) |
-| `album_no` | NUMBER | `FK` (ON DELETE CASCADE) | 사진첩 게시글 번호 (다른 곳 파일이면 NULL) |
-| `attachment_url` | VARCHAR2(255) | `NOT NULL` | 웹 접근 가능 경로/URL |
-| `attachment_name` | VARCHAR2(255) | `NOT NULL` | 사용자가 올린 원본 파일명 |
-| `attachment_size` | NUMBER | `NOT NULL` | 파일 크기 (byte) |
-| `attachment_type` | VARCHAR2(100)| `NOT NULL` | 파일 MIME 타입 |
-| `attachment_time` | TIMESTAMP | `DEFAULT SYSTIMESTAMP` | 업로드 시간 |
-
----
-
-## Table: `REGION`
-> 지역 마스터 데이터를 관리하는 테이블
-
-| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
-| :--- | :--- | :--- | :--- |
-| `region_no` | NUMBER | `PRIMARY KEY` | 지역 번호 |
-| `region_name` | VARCHAR2(100) | `NOT NULL` | 지역 이름 (e.g., 성남시 분당구) |
-
----
-
-## Table: `CATEGORY`
-> 관심사 카테고리를 관리하는 테이블 (계층 구조 가능)
-
-| 컬럼명 | 데이터 타입 | 제약 조건 | 설명 |
-| :--- | :--- | :--- | :--- |
-| `category_no` | NUMBER | `PRIMARY KEY` | 카테고리 번호 |
-| `category_name` | VARCHAR2(50) | `NOT NULL` | 카테고리 이름 (운동, 게임 등) |
+- **정모 관련**
+  - `EVENT.event_club` > `CLUB.club_no` [delete: set null]
+  - `EVENT.event_writer` > `MEMBER.member_id` [delete: set null]
+  - `EVENT_ATTENDEE.member_id` > `MEMBER.member_id` [delete: cascade]
+  - `EVENT_ATTENDEE.event_no` > `EVENT.event_no` [delete: cascade]
+  - `EVENT_IMAGE.event_no` > `EVENT.event_no` [delete: cascade]
+  - `EVENT_IMAGE.attachment_no` > `ATTACHMENT.attachment_no` [delete: cascade]
