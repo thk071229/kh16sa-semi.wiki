@@ -1,6 +1,6 @@
 # 데이터베이스 테이블 명세서 (DDL)
 
-- **최종 수정일:** 2025년 10월 20일
+- **최종 수정일:** 2025년 10월 30일 (ERD 코드 기준)
 - **설명:** 프로젝트에서 사용할 모든 테이블의 최종 DDL(Data Definition Language)입니다. 이 문서를 기준으로 개발을 진행합니다.
 
 ---
@@ -221,42 +221,3 @@
 | :--- | :--- | :--- | :--- |
 | `category_no` | `int` | **PK** | 카테고리 번호 (시퀀스) |
 | `category_name` | `varchar(30)` | **NN, UQ** | 카테고리명 (예: 운동/스포츠) |
-
----
-
-## 6. 관계 정의 (Relationships)
-
-- **회원 관련**
-  - `MEMBER_REGION.member_id` > `MEMBER.member_id` [delete: cascade]
-  - `MEMBER_REGION.region_no` > `REGION.region_no` [delete: cascade]
-  - `MEMBER_CATEGORY.member_id` > `MEMBER.member_id` [delete: cascade]
-  - `MEMBER_CATEGORY.category_no` > `CATEGORY.category_no` [delete: cascade]
-  - `MEMBER_PROFILE.member_id` > `MEMBER.member_id` [delete: cascade]
-  - `MEMBER_PROFILE.attachment_no` > `ATTACHMENT.attachment_no` [delete: cascade]
-  - `POINT_USE.use_id` > `MEMBER.member_id` [delete: cascade]
-
-- **소모임 관련**
-  - `CLUB.club_leader` > `MEMBER.member_id`
-  - `CLUB.club_region` > `REGION.region_no`
-  - `CLUB.club_category` > `CATEGORY.category_no`
-  - `CLUB.club_profile` > `ATTACHMENT.attachment_no` [delete: set null]
-  - `CLUB_MEMBER.club_no` > `CLUB.club_no` [delete: cascade]
-  - `CLUB_MEMBER.club_member` > `MEMBER.member_id` [delete: cascade]
-  - `CLUB_LIKE.member_id` > `MEMBER.member_id` [delete: cascade]
-  - `CLUB_LIKE.club_no` > `CLUB.club_no` [delete: cascade]
-
-- **게시판/댓글 관련**
-  - `BOARD.board_club` > `CLUB.club_no` [delete: cascade]
-  - `BOARD.board_writer` > `MEMBER.member_id` [delete: set null]
-  - `BOARD_LIKE.member_id` > `MEMBER.member_id` [delete: cascade]
-  - `BOARD_LIKE.board_no` > `BOARD.board_no` [delete: cascade]
-  - `REPLY.reply_writer` > `MEMBER.member_id` [delete: set null]
-  - `REPLY.reply_target` > `BOARD.board_no` [delete: cascade]
-
-- **정모 관련**
-  - `EVENT.event_club` > `CLUB.club_no` [delete: set null]
-  - `EVENT.event_writer` > `MEMBER.member_id` [delete: set null]
-  - `EVENT_ATTENDEE.member_id` > `MEMBER.member_id` [delete: cascade]
-  - `EVENT_ATTENDEE.event_no` > `EVENT.event_no` [delete: cascade]
-  - `EVENT_IMAGE.event_no` > `EVENT.event_no` [delete: cascade]
-  - `EVENT_IMAGE.attachment_no` > `ATTACHMENT.attachment_no` [delete: cascade]
